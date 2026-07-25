@@ -1,37 +1,46 @@
-# SignalSafe Android MVP
+# SignalSafe
 
-This is a no-account Android implementation with no cloud backend, paid APIs, trackers, or subscriptions.
+An offline-first Android emergency companion built for situations where connectivity is limited or unavailable.
 
-## Real features included
+> Portfolio prototype — SignalSafe is not a replacement for emergency services, professional medical advice, or a tested disaster-response system.
 
-- On-device emergency guides.
-- Real GPS coordinate lookup and local saving of the last safe location.
-- One-tap opening of the saved location in a map app. Download the city in Google Maps before an outage for map rendering and driving navigation.
-- Real Bluetooth Low Energy peer discovery plus a small serverless, foreground BLE broadcast mesh. Two nearby Android phones running SignalSafe can exchange short public check-ins and relay them up to two hops.
-- Explicit, user-confirmed SMS draft containing the saved location—no background sending.
-- **Watch mode**: a user-started foreground service with a persistent notification that listens for nearby mesh messages while the screen is locked and alerts on receipt. It consumes battery and can be stopped from the app or notification.
-- A Meshtastic setup handoff, because actual long-range relay requires compatible LoRa hardware.
+## Download
 
-## Honest limitations
+Download the latest Android APK from [Releases](../../releases/latest).
 
-This source does **not** yet offer an offline rendered map, encrypted messaging/storage, a local language model, or a native Meshtastic protocol client. The included Bluetooth mesh is intentionally a small public prototype—not a replacement for a tested emergency system. Each missing item needs a dedicated, field-tested module; falsely representing these safety features as live would be risky.
+Because SignalSafe is distributed directly rather than through Google Play, Android may show an “unknown app” warning. Only install the APK from this official repository.
 
-### Offline AI boundary
+## What it does
 
-An offline assistant cannot be added by calling an online API. It needs a downloaded, local GGUF model and a native inference engine such as llama.cpp. See [MODEL_SETUP.md](MODEL_SETUP.md) for the exact model and the remaining Android build work. Until that runtime is compiled and tested, the Guide remains an intentionally limited, verified offline library.
+- **Live GPS location** — gets the device’s current coordinates and saves a safe location locally.
+- **Map handoff** — opens saved coordinates in Google Maps. Download your own city/region in Google Maps before an outage.
+- **Emergency profile** — save your own name, blood group, medical notes, allergies, medicines, and emergency contacts.
+- **SOS draft** — creates a visible SMS draft with your saved location and selected emergency contacts. SignalSafe never silently sends messages.
+- **Contacts** — pick contacts from your phone and mark selected people as emergency contacts.
+- **Check-in templates** — customise and send short check-ins such as “I AM SAFE” through nearby mesh.
+- **Nearby mesh** — Bluetooth Low Energy messaging between nearby SignalSafe phones. Both devices need Bluetooth enabled and nearby mesh/watch mode running.
+- **LoRa / Meshtastic** — send long-range messages through a compatible Meshtastic radio after it has been paired through the official Meshtastic app.
+- **Offline AI assistant** — on-device local responses powered by an embedded GGUF model and llama.cpp.
+- **Offline guides** — basic first-aid, survival, preparedness, navigation, and safety guidance stored on-device.
+- **Settings** — working dark-mode toggle, Bluetooth access, Meshtastic shortcut, and local-data controls.
 
-## Build
+## Connectivity options
 
-Open this folder in Android Studio. It needs Android SDK 35 and the Android Gradle Plugin will be resolved by Android Studio/Gradle on the first build. No paid account is needed. Test the location and Bluetooth paths on a real Android device.
+| Feature | Internet required? | What you need |
+|---|---:|---|
+| GPS coordinates | No | Location permission and an outdoor signal |
+| Google Maps rendering/navigation | Usually no, if maps were downloaded first | Google Maps offline region |
+| Nearby mesh | No | Two nearby Android phones with SignalSafe |
+| Long-range Meshtastic messaging | No | Compatible LoRa hardware and the Meshtastic app |
+| SMS fallback | No internet needed | Mobile network/SIM credit may be required by your carrier |
+| Offline AI and guides | No | The app installed with its local model/resources |
 
-The app deliberately asks for permissions at the moment a feature is used. It never sends messages or location data without switching to Android's visible SMS composer.
+## Build from source
 
-## What you need to do manually
+1. Clone the repository.
+2. Open it in Android Studio.
+3. Install the Android SDK/NDK versions requested by Gradle.
+4. Add the GGUF model to:
 
-1. Install Android Studio and its Android SDK 35, if they are not already installed.
-2. Open this `signalsafe-android` folder in Android Studio and choose **Run** with a USB-connected Android phone (not an emulator).
-3. On two test phones, allow Bluetooth permissions, open **Connect**, press **Start nearby mesh**, then send a check-in of 12 characters or fewer. Keep both apps in the foreground while testing.
-4. For GPS, test outdoors. For the SMS fallback, add the recipient in the Android SMS app before sending—the app never picks or sends to a contact by itself.
-5. To test **Watch mode**, open Connect, tap **Turn on Watch mode**, allow notifications, lock the phone, then send a mesh message from the other test phone. SignalSafe should show a message notification. Stop Watch mode when you are done; it draws battery while listening.
-
-Do not use this prototype as your sole emergency plan. Test it locally first and retain official emergency-contact methods.
+   ```text
+   app/src/main/assets/models/
